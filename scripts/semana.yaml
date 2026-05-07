@@ -1,0 +1,109 @@
+# =====================================================================
+# Datos manuales del informe — Semana del 04 de mayo de 2026
+# =====================================================================
+# Este archivo contiene todo lo que se llena manualmente mientras el
+# dashboard no esté listo. Reemplaza partes del pipeline que aún no
+# están automatizadas: IPSA, tasas BCCh, noticias y destacado.
+
+fecha_cierre: "2026-05-08"
+
+# ---------------------------------------------------------------------
+# IPSA — viene del CSV de Investing.com (scripts/ipsa_investing.csv)
+# ---------------------------------------------------------------------
+ipsa:
+  csv_path: scripts/ipsa_investing.csv
+
+# ---------------------------------------------------------------------
+# Tasas BCCh — se descargan automáticamente desde la API del BCCh.
+# Solo descomenta y edita la sección 'tasas_fallback' si la API falla
+# (servidor caído, credenciales rechazadas, etc.) y necesitas generar
+# el informe de todas formas.
+# ---------------------------------------------------------------------
+# tasas_fallback:
+#   bcu10:
+#     actual: 2.21
+#     fecha_actual: "2026-05-07"
+#     fin_2025: 2.31
+#     fin_2024: 2.60
+#     fin_2023: 2.41
+#   dep90:
+#     actual: 4.71
+#     fecha_actual: "2026-05-07"
+#     fin_2025: 4.65
+#     fin_2024: 5.16
+#     fin_2023: 8.08
+
+# ---------------------------------------------------------------------
+# Lectura editorial del callout en página de gráficos
+# ---------------------------------------------------------------------
+lectura_semana: >-
+  Semana mixta para los mercados. El IPSA acumula leve baja semanal (-0,34%) tras perder fuerza en torno a los 11.000 puntos. En EE.UU., S&P 500 y Nasdaq marcan nuevos máximos apoyados por IA y resultados corporativos. El petróleo retrocede desde máximos por señales de distensión en Medio Oriente, aunque sigue cerca de US$100. La Fed y el Banco Central de Chile mantienen tasas, con un tono aún cauteloso.
+
+# ---------------------------------------------------------------------
+# Noticias seleccionadas — 3 nacionales + 3 internacionales
+# ---------------------------------------------------------------------
+noticias_nacional:
+  - titular: "Nacional 1 Pendiente."
+    cuerpo: >-
+      Pendiente.
+
+  - titular: "Nacional 2 Pendiente."
+    cuerpo: >-
+      Pendiente.
+
+  - titular: "Nacional 3 Pendiente."
+    cuerpo: >-
+      Pendiente.
+
+noticias_internacional:
+  - titular: "Internacional 1 Pendiente."
+    cuerpo: >-
+      Pendiente.
+
+  - titular: "Internacional 2 Pendiente."
+    cuerpo: >-
+      Pendiente.
+
+  - titular: "Internacional 3 Pendiente."
+    cuerpo: >-
+      Pendiente.
+
+# ---------------------------------------------------------------------
+# Destacado de la semana
+# ---------------------------------------------------------------------
+destacado:
+  eyebrow: "Política Monetaria · Chile y EE.UU."
+  titulo: "Bancos centrales en pausa, mercado en compás de espera."
+  deck: >-
+    Tanto el Banco Central de Chile como la Reserva Federal mantuvieron
+    sus tasas esta semana. La cautela común refleja un escenario donde la
+    inflación, presionada por la guerra en Medio Oriente, sigue siendo el
+    principal obstáculo para iniciar ciclos de recortes.
+  imagen_caption: "Banco Central de Chile · Santiago"
+  imagen: scripts/destacado.imagen.png    # ruta relativa al root del proyecto
+  takeaways:
+    - titulo: "Inflación de corto plazo vuelve a ser el centro de la discusión."
+      descripcion: >-
+        El alza del petróleo y las tensiones geopolíticas elevaron las
+        proyecciones de inflación. El Banco Central de Chile fue explícito:
+        el escenario es "más adverso" que el considerado en el último IPoM.
+    - titulo: "El mercado laboral envía señales mixtas en ambos países."
+      descripcion: >-
+        En Chile, el desempleo sube a 8,9% al cierre del primer trimestre.
+        En EE.UU., la Fed advierte que un deterioro del mercado laboral
+        podría justificar recortes futuros, sin estar ahí todavía.
+    - titulo: "Sin recortes a la vista, la atención se concentra en el segundo semestre."
+      descripcion: >-
+        Operadores financieros no anticipan cambios en la TPM en el corto
+        plazo. La Fed mantiene la puerta abierta a recortes condicionales
+        a la trayectoria de la inflación subyacente y la actividad.
+
+# ---------------------------------------------------------------------
+# Cierre — logo, imagen del video, cita en lugar de imagen de redes
+# ---------------------------------------------------------------------
+cierre:
+  logo: scripts/logo_betterplan.png
+  video_imagen: scripts/cierre.video_imagen.png
+  referidos_quote: >-
+    Revisa el video destacado de esta semana. Síguenos en nuestras redes
+    para recibir todo nuestro contenido.

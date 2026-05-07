@@ -1,0 +1,280 @@
+═══════════════════════════════════════════════════════════════════════
+  INFORME SEMANAL BETTERPLAN — MANUAL DE EJECUCIÓN
+═══════════════════════════════════════════════════════════════════════
+
+Última actualización: 30 de abril de 2026
+Versión: parche v1 (sistema con YAML + Excel + APIs)
+
+
+───────────────────────────────────────────────────────────────────────
+  RESUMEN
+───────────────────────────────────────────────────────────────────────
+
+Este manual cubre cómo generar el informe semanal cada viernes mientras
+no esté listo el dashboard. El proceso completo toma ~15-20 minutos:
+actualizar 4-5 datos manuales, ejecutar 1 comando, revisar el PDF.
+
+
+───────────────────────────────────────────────────────────────────────
+  FASE 1 — ANTES DE EMPEZAR (solo la primera vez del día)
+───────────────────────────────────────────────────────────────────────
+
+Abrir Terminal y posicionarse en el proyecto:
+
+    cd ~/dev/informe-semanal-betterplan
+
+Activar el entorno virtual de Python:
+
+    source .venv/bin/activate
+
+CONFIRMAR: el prompt debe cambiar y mostrar (.venv) al inicio.
+Si no aparece (.venv), algo está mal. Cierra y abre Terminal de nuevo.
+
+
+───────────────────────────────────────────────────────────────────────
+  FASE 2 — ACTUALIZAR LOS DATOS DE LA SEMANA
+───────────────────────────────────────────────────────────────────────
+
+Hay que tocar 5 cosas, todas dentro de la carpeta `scripts/`.
+
+──── 2.1. CSV del IPSA ────
+
+Cómo: descargar de Investing.com el histórico diario del IPSA
+(S&P CLX IPSA) cubriendo desde el viernes anterior al menos hasta hoy.
+
+Pasos en Investing:
+  1. Buscar "S&P CLX IPSA"
+  2. Pestaña "Datos históricos"
+  3. Seleccionar rango: últimos 12 meses
+  4. Frecuencia: Diaria
+  5. Botón "Descargar datos" → archivo CSV
+
+Reemplazar el archivo existente:
+
+    mv ~/Downloads/Datos_históricos*.csv \
+       ~/dev/informe-semanal-betterplan/scripts/ipsa_investing.csv
+
+(El nombre exacto de la descarga puede variar. Lo importante es que
+quede como `scripts/ipsa_investing.csv`.)
+
+──── 2.2. Imágenes ────
+
+Reemplazar (o mantener si no cambian) los archivos en `scripts/`:
+
+    scripts/destacado.imagen.png   → foto del destacado de la semana
+    scripts/cierre.video_imagen.png → captura del video de la semana
+    scripts/logo_betterplan.png    → logo (no cambia normalmente)
+
+Para usar la misma cita en redes que esta semana, no toques nada — el
+texto ya está en el YAML y se renderiza tipográficamente sin imagen.
+
+──── 2.3. Editar scripts/semana.yaml ────
+
+Abrir el archivo:
+
+    open -e ~/dev/informe-semanal-betterplan/scripts/semana.yaml
+
+Cambiar 4 secciones:
+
+  (a) FECHA DE CIERRE (línea 8 aprox)
+      fecha_cierre: "2026-MM-DD"   ← poner el viernes nuevo
+
+  (b) LECTURA DE LA SEMANA (~línea 30)
+      Reescribir el párrafo describiendo qué pasó esta semana en 3-4 líneas.
+
+  (c) NOTICIAS (3 nacionales + 3 internacionales)
+      Reemplazar titular y cuerpo de cada una. Mantener el formato
+      igual. Cuerpo: 4-5 líneas.
+
+  (d) DESTACADO (eyebrow, título, deck, caption, 3 takeaways)
+      Reemplazar todos los textos del destacado de esta semana.
+
+NO TOCAR la sección `tasas_fallback` (está comentada con #). Solo se
+descomenta si el BCCh se cae alguna semana.
+
+NO TOCAR la sección `ipsa.csv_path`.
+
+──── 2.4. Verificar las credenciales del BCCh siguen activas ────
+
+(Solo si pasaron varias semanas sin usar el sistema)
+
+    python3 -c "import bcchapi; print(bcchapi.Siete('pablorodriguez@betterplan.cl', 'TU_PASS').buscar('UF')[:2])"
+
+Si imprime un listado, todo bien. Si dice "Invalid credentials":
+  1. Ir a https://si3.bcentral.cl/Bdemovil/BDE/Usuarios/Registro
+  2. Confirmar que "Habilitación del Servicio" diga "El uso de la API
+     fue activado". Si no, activar.
+  3. Si la contraseña cambió, actualizar `.env`:
+        open -e ~/dev/informe-semanal-betterplan/.env
+
+
+───────────────────────────────────────────────────────────────────────
+  FASE 3 — GENERAR EL INFORME
+───────────────────────────────────────────────────────────────────────
+
+Un solo comando:
+
+    python -m scripts.generar_semanal
+
+DURACIÓN: ~30-60 segundos.
+
+Lo que verás en pantalla (ejemplo, no exacto):
+
+  >> Yahoo Finance...
+  [yahoo] S&P 500              ...
+  [yahoo] Nasdaq 100           ...
+  ...
+  >> Banco Central de Chile...
+  [bcch]  Depósitos CLP 90d    ...
+  [bcch]  BCU 10y              ...
+  >> Excel legacy (Bonos Corp UF + fallbacks)...
+  >> IPSA (Excel histórico + CSV reciente)...
+  >> Calculando retornos...
+  >> Generando gráficos...
+  >> Cargando imágenes...
+  >> Renderizando HTML + PDF...
+  ========================================================================
+  Listo.
+    HTML: ...outputs/Informe_Semanal_AAAAMMDD.html
+    PDF:  ...outputs/Informe_Semanal_AAAAMMDD.pdf
+  ========================================================================
+
+Si ves algún "AVISO" o "ERROR" en el medio, ver "PROBLEMAS COMUNES" abajo.
+
+
+───────────────────────────────────────────────────────────────────────
+  FASE 4 — REVISAR EL PDF
+───────────────────────────────────────────────────────────────────────
+
+Abrirlo:
+
+    open ~/dev/informe-semanal-betterplan/outputs/Informe_Semanal_AAAAMMDD.pdf
+
+(Reemplazar AAAAMMDD por la fecha de cierre, ej. 20260507)
+
+Revisar:
+  ✓ Página 1: portada con 4 stats correctos.
+  ✓ Página 2: 6 noticias bien escritas.
+  ✓ Página 3: gráficos con números coherentes; línea de IPSA arranca
+    desde enero 2025 sin huecos.
+  ✓ Página 4: tabla de indicadores completa, sin "—" inesperados.
+  ✓ Página 5: destacado con su foto y 3 takeaways.
+  ✓ Página 6: cierre con logo, video y cita.
+
+Si algo se ve mal:
+  - Si el dato es incorrecto → editar `scripts/semana.yaml` y volver
+    a correr el comando de Fase 3.
+  - Si la imagen se ve mal recortada → reemplazar el .png en `scripts/`
+    y volver a correr.
+  - Si una página se desborda → avisar a Claude (puede requerir ajuste
+    de plantilla).
+
+
+───────────────────────────────────────────────────────────────────────
+  PROBLEMAS COMUNES Y SOLUCIONES
+───────────────────────────────────────────────────────────────────────
+
+ERROR: "command not found: python"
+CAUSA: el venv no está activado.
+ARREGLO: source .venv/bin/activate
+
+ERROR: "No module named 'scripts'"
+CAUSA: estás ejecutando el comando desde otra carpeta.
+ARREGLO: cd ~/dev/informe-semanal-betterplan
+
+ERROR: "Invalid username or password" (BCCh)
+CAUSA 1: API desactivada en el portal del BCCh.
+ARREGLO 1: ir a https://si3.bcentral.cl/Bdemovil/BDE/Usuarios/Registro
+           y activar "Habilitación del Servicio".
+CAUSA 2: contraseña en .env desactualizada.
+ARREGLO 2: open -e ~/dev/informe-semanal-betterplan/.env y corregir.
+
+ERROR: BCCh devuelve "not found" para algún código de serie.
+CAUSA: el BCCh cambió la nomenclatura del código.
+ARREGLO: avisar a Claude. Mientras tanto, descomentar la sección
+         `tasas_fallback:` en semana.yaml y poner los valores a mano.
+
+WARNING: "findfont: Font family 'XYZ' not found" (varias veces).
+CAUSA: matplotlib busca fuentes que no están en la Mac.
+EFECTO: ninguno — el PDF final usa Google Fonts vía WeasyPrint.
+ARREGLO: ya está silenciado en charts.py. Si reaparece, no afecta
+         al output.
+
+EL PDF SE GENERA PERO SE VE MAL EN LA PÁGINA DE GRÁFICOS:
+CAUSA POSIBLE: el cache de SQLite tiene datos corruptos de una
+corrida anterior fallida.
+ARREGLO: rm cache/market_data.db
+         (después volver a correr — la primera corrida será más
+         lenta porque re-descarga todo)
+
+EL CSV DEL IPSA NO SE LEE BIEN:
+CAUSA: Investing.com cambió el formato.
+ARREGLO: abrir el CSV con Excel/TextEdit y verificar:
+  - Columna "Fecha" en formato DD.MM.AAAA
+  - Columna "Último" con formato 11.173,51 (punto miles, coma decimal)
+  Si Investing cambió el formato, avisar a Claude.
+
+
+───────────────────────────────────────────────────────────────────────
+  ¿QUÉ HACER SI ALGO NUEVO/DIFERENTE PASA?
+───────────────────────────────────────────────────────────────────────
+
+Si necesitas cambiar algo que NO está cubierto en este manual
+(agregar un instrumento, cambiar un color, modificar layout, etc.),
+NO toques el código directamente. Avisar a Claude antes — los
+cambios manuales pueden romper el pipeline en formas no obvias.
+
+
+───────────────────────────────────────────────────────────────────────
+  COMANDOS DE REFERENCIA RÁPIDA
+───────────────────────────────────────────────────────────────────────
+
+Activar venv:
+    cd ~/dev/informe-semanal-betterplan
+    source .venv/bin/activate
+
+Editar inputs:
+    open -e scripts/semana.yaml
+
+Generar informe:
+    python -m scripts.generar_semanal
+
+Abrir PDF:
+    open outputs/Informe_Semanal_AAAAMMDD.pdf
+
+Ver lista de PDFs generados:
+    ls -lt outputs/
+
+Test de validación contra el informe del 24-04-2026:
+    python -m tests.test_validacion
+
+Limpiar cache (si algo se ve raro):
+    rm cache/market_data.db
+
+Buscar códigos de series del BCCh:
+    python3 -c "import bcchapi; print(bcchapi.Siete('USER','PASS').buscar('PALABRA_CLAVE')[:10])"
+
+
+───────────────────────────────────────────────────────────────────────
+  PENDIENTES CONOCIDOS
+───────────────────────────────────────────────────────────────────────
+
+(no afectan al output, son temas que se resolverán a futuro)
+
+  - IPSA en automático (hoy se descarga manualmente de Investing.com).
+    Plan: probar API de Bolsa de Santiago cuando hagamos el dashboard.
+
+  - UST 2yr usa ^IRX (T-Bill 13 semanas) en lugar del Treasury 2 años
+    real. Diferencia constante de ~0.20pp. Plan: cambiar fuente a
+    FRED (DGS2) en próxima iteración.
+
+  - Singular (Bonos Corp UF) sigue leyéndose del Excel histórico.
+    Pablo está coordinando con el equipo cómo recibir esos datos
+    automáticamente.
+
+  - Dashboard Streamlit pendiente. Próxima fase del proyecto.
+
+
+═══════════════════════════════════════════════════════════════════════
+  FIN DEL MANUAL
+═══════════════════════════════════════════════════════════════════════
